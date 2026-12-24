@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>크리스마스 카드</title>
+<style>/* 카드 모양 — 고치지 않아도 돼요 */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0B1628;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1350px;margin:-675px 0 0 -540px;overflow:hidden;background:#1B2F4E;user-select:none;-webkit-user-select:none;word-break:keep-all}
+#stage img{display:block;width:100%;height:100%;-webkit-user-drag:none;pointer-events:none}
+.pic{position:absolute}
+.bg{inset:0}
+.bg img{object-fit:cover}
+#title{position:absolute;left:0;right:0;top:62px;text-align:center;font:italic 700 88px Georgia,'Times New Roman','Playfair Display',serif;text-shadow:0 4px 18px rgba(0,0,0,.45);opacity:0;transform:translateY(-20px);transition:.9s .9s}
+#guideText{position:absolute;left:0;right:0;top:182px;text-align:center;font-size:28px;font-weight:700;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);opacity:0;transition:.9s 1.2s}
+.open #title,.open #guideText{opacity:1;transform:none}
+.tree{transform-origin:50% 100%;left:120px;top:236px;width:600px;height:771px}
+.light{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;animation:blink 1.8s infinite;pointer-events:none}
+@keyframes blink{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
+.done .light{animation-duration:.6s}
+.ball{width:calc(150px*var(--k,1));height:calc(150px*var(--k,1));cursor:grab;touch-action:none;transition:left .35s,top .35s;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25));border:0;background:none;padding:0;z-index:5}
+.ball.drag{cursor:grabbing;transition:none!important;z-index:9;transform:scale(1.12)}
+.ball.hung{width:calc(110px*var(--k,1));height:calc(110px*var(--k,1));transform-origin:50% 8%;animation:swing 1.2s ease-out}
+@keyframes swing{0%{transform:rotate(16deg)}30%{transform:rotate(-11deg)}60%{transform:rotate(6deg)}100%{transform:none}}
+.gift{left:752px;top:760px;width:270px;height:270px;cursor:pointer;border:0;background:none;padding:0;animation:hop 2.6s infinite;filter:drop-shadow(0 12px 10px rgba(0,0,0,.25))}
+@keyframes hop{0%,80%,100%{transform:none}85%{transform:rotate(-5deg) translateY(-12px)}92%{transform:rotate(5deg) translateY(-6px)}}
+#snow{position:absolute;inset:0;pointer-events:none;z-index:10}
+.flake{position:absolute;top:-70px;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(var(--dx),1480px) rotate(360deg)}}
+/* 표지 */
+#cover{position:absolute;inset:0;z-index:20;perspective:2600px;background:rgba(8,18,36,.55);cursor:pointer;transition:opacity .5s .9s,visibility 0s 1.4s;border:0;padding:0;width:100%}
+#cover .paper{position:absolute;left:140px;top:140px;width:800px;height:1000px;transform-origin:0 50%;transition:transform 1.3s cubic-bezier(.5,.05,.3,1);filter:drop-shadow(0 26px 30px rgba(0,0,0,.45))}
+#cover:hover .paper{transform:rotateY(-14deg)}
+#cover .hint{position:absolute;left:0;right:0;top:1190px;text-align:center;color:#fff;font-size:34px;font-weight:700;animation:blink2 1.6s infinite}
+@keyframes blink2{50%{opacity:.35}}
+.open #cover{opacity:0;visibility:hidden;pointer-events:none}
+.open #cover .paper{transform:rotateY(-125deg)}
+/* 편지 */
+#letter{position:absolute;inset:0;z-index:15;background:rgba(8,18,36,.6);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:.35s}
+#letter.on{opacity:1;visibility:visible}
+#letter .sheet{width:800px;padding:80px 76px 64px;border-radius:26px;text-align:left;color:#3A2E2A;transform:scale(.3) translateY(500px);transition:transform .6s cubic-bezier(.2,1.3,.4,1);box-shadow:0 30px 60px rgba(0,0,0,.4)}
+#letter.on .sheet{transform:none}
+.to{font-size:40px;font-weight:800;margin-bottom:34px}
+.msg{font-size:36px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere;max-height:680px;overflow:auto}
+.from{font-size:32px;font-weight:700;text-align:right;margin-top:40px}
+.btn{display:block;margin:44px auto 0;border:0;border-radius:40px;padding:18px 54px;font-size:28px;font-weight:700;font-family:inherit;color:#fff;cursor:pointer}
+#again{position:absolute;right:28px;top:28px;z-index:12;border:0;border-radius:30px;padding:12px 24px;font-size:24px;font-weight:700;font-family:inherit;background:rgba(255,255,255,.85);color:#22344A;cursor:pointer}
+.bit{position:absolute;z-index:14;width:18px;height:18px;border-radius:4px;pointer-events:none;animation:pop 1.3s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+button:focus-visible{outline:6px solid #F4C566;outline-offset:4px}
+#stage:not(.open) .ball,#stage:not(.open) #again{opacity:0;pointer-events:none}
+.ball,#again{transition:opacity .6s 1s,left .35s,top .35s}
+/* 이미지가 없을 때 나오는 안내 */
+.missing{width:100%;height:100%;min-height:60px;border:5px dashed #FF5C8A;background:rgba(255,255,255,.88);color:#D81B60;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:800;line-height:1.35;border-radius:12px;padding:6px;overflow-wrap:anywhere}
+.ball .missing{font-size:17px}
+.bg .missing{align-items:flex-end;padding-bottom:300px;font-size:34px}
+@media (prefers-reduced-motion:reduce){.light,.gift,.ball.hung{animation:none}}
+#wrong{position:absolute;left:30px;right:30px;bottom:24px;z-index:30;background:#FFE9F0;border:4px solid #FF5C8A;border-radius:16px;color:#C2185B;font-size:25px;font-weight:800;line-height:1.5;padding:14px 22px;text-align:center;white-space:pre-line;pointer-events:none}
+/* 이미지 크기 · 비율이 달라도 찌그러지지 않게 */
+#stage .pic img,#stage .flake{object-fit:contain}
+#stage .bg img{object-fit:cover}
+#stage .tree img,#stage .gift img{object-position:50% 100%}
+.gift:disabled{opacity:.55;cursor:default;animation:none}
+#stage:not(.open) .gift{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.flake,.bit,#cover .hint{animation:none}.flake{display:none}}
+</style>
+
+
+<!-- ==================================================
+     고치는 방법
+     1) 내 이미지를 images 폴더에 넣어요
+     2) 미션 1: 1번과 4번 이미지 파일명을 바꿔요
+     3) 미션 2: 5번 메시지를 바꿔요
+     4) 저장 Ctrl + S  →  브라우저에서 새로고침 F5
+     ================================================== -->
+
+
+<!-- ★★★★★ 1번. 카드 앞면 ★★★★★  (800 x 1000 px) -->
+<script>
+COVER = `images/cover.png`;
+</script>
+
+
+<!-- ★★★★★ 2번. 카드 배경 (선택) ★★★★★  (1080 x 1350 px) -->
+<script>
+BACKGROUND = `images/bg.png`;
+</script>
+
+
+<!-- ★★★★★ 3번. 트리 이미지 (선택) ★★★★★  (700 x 900 px, 투명 PNG) -->
+<script>
+TREE = `images/tree.png`;
+TREE_SIZE = 100;          // 트리 크기 (50 ~ 120)
+</script>
+
+
+<!-- ★★★★★ 4번. 오너먼트 이미지 ★★★★★  (200 x 200 px, 투명 PNG) -->
+<script>
+BALL_1 = `images/ball1.png`;
+BALL_2 = `images/ball2.png`;
+BALL_3 = `images/ball3.png`;
+BALL_4 = `images/ball4.png`;
+BALL_5 = `images/ball5.png`;
+BALL_SIZE = 100;          // 오너먼트 크기 (50 ~ 130)
+</script>
+
+
+<!-- ★★★★★ 5번. 텍스트 수정 ★★★★★  (Enter 로 줄을 바꿔도 돼요) -->
+<script>
+TITLE   = `Merry Christmas`;
+
+TO      = `빵꾸똥꾸 들에게`;
+
+MESSAGE = `올 한 해도 고마웠어
+따뜻하고 행복한 크리스마스 보내 뿡.`;
+
+FROM    = `꾹이가`;
+
+TITLE_COLOR = `#FFF1C9`;   // 제목 색
+</script>
+
+
+<!-- ========== 여기까지만 고쳐요! 아래는 그대로 둬요 ========== -->
+<style>#musicToggle{position:fixed;top:12px;right:12px;z-index:9999;border:1px solid #ffffff66;border-radius:24px;padding:10px 16px;background:#17324c;color:white;font:600 14px sans-serif;cursor:pointer}</style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>GIFT = `images/gift.png`;SNOW = `images/snow.png`;</script><script>/* 카드 움직임 — 고치지 않아도 돼요 */
+(function(){
+// index.html 의 1번 ~ 5번을 읽어요. 잘못 적힌 곳은 샘플로 대신하고 알려 줘요
+const wrong=[];
+function read(name,def,no){if(typeof window[name]==='undefined'){if(no&&wrong.indexOf(no)<0)wrong.push(no);return def;}return window[name];}
+function file(name,def,no){const v=String(read(name,def,no)).trim();return /^(data:|https?:|images\/)/.test(v)?v:'images/'+v;}
+function size(name,no){const v=parseFloat(read(name,100,no));return Math.max(30,Math.min(160,v||100))/100;}
+const CARD={
+  cover:file('COVER','cover.png','1번 카드 앞면'),
+  bg:file('BACKGROUND','bg.jpg','2번 카드 배경'),
+  tree:file('TREE','tree.png','3번 트리 이미지'),treeSize:size('TREE_SIZE','3번 트리 이미지'),
+  balls:[1,2,3,4,5].map(function(i){return file('BALL_'+i,'ball'+i+'.png','4번 오너먼트 이미지');}),ballSize:size('BALL_SIZE','4번 오너먼트 이미지'),
+  title:read('TITLE','Merry Christmas','5번 텍스트'),to:read('TO','사랑하는 친구에게','5번 텍스트'),message:read('MESSAGE','메리 크리스마스!','5번 텍스트'),from:read('FROM','','5번 텍스트'),titleColor:read('TITLE_COLOR','#FFF1C9','5번 텍스트'),
+  gift:file('GIFT','gift.png'),snow:file('SNOW','snow.png'),
+  letterColor:'#FFF9EE',pointColor:'#D8434E',snowCount:40,lightCount:22
+};
+const stage=document.getElementById('stage');
+let scale=1;
+function fit(){scale=Math.min(innerWidth/1080,innerHeight/1350);stage.style.transform='scale('+scale+')';}
+addEventListener('resize',fit);fit();
+
+// 이미지 넣기 — 파일이 없으면 이름을 알려 줘요
+function pic(cls,src,parent,tag){
+  const d=document.createElement(tag||'div');d.className='pic '+cls;
+  const im=new Image();im.alt='';im.draggable=false;
+  im.onerror=function(){const m=document.createElement('div');m.className='missing';m.textContent=src+' 파일이 없어요';im.replaceWith(m);};
+  im.src=src;d.appendChild(im);(parent||stage).appendChild(d);return d;
+}
+function el(tag,id,text,parent){const e=document.createElement(tag);if(id)e.id=id;if(text)e.textContent=text;(parent||stage).appendChild(e);return e;}
+
+// 1. 배경 · 제목 · 트리
+pic('bg',CARD.bg);
+el('div','title',CARD.title).style.color=CARD.titleColor;
+const guide=el('div','guideText','오너먼트를 끌어서 트리에 달아 보세요');
+const tree=pic('tree',CARD.tree);tree.style.transform='scale('+CARD.treeSize+')';
+stage.style.setProperty('--k',CARD.ballSize);
+
+// 2. 전구 — 삼각형 안에 고르게
+const colors=['#FFE27A','#FF8A8A','#8FD3FF','#B6F2A0','#FFFFFF'];
+for(let i=0;i<CARD.lightCount;i++){
+  const t=(i+0.7)/CARD.lightCount,y=Math.sqrt(t),k=((i*0.618)%1)*2-1;
+  const s=document.createElement('span'),c=colors[i%5];s.className='light';
+  s.style.left=(50+k*36*y)+'%';s.style.top=(14+y*68)+'%';
+  s.style.background=c;s.style.boxShadow='0 0 16px 5px '+c;s.style.animationDelay=(-i*0.37)+'s';
+  tree.appendChild(s);
+}
+
+// 3. 선물 상자
+const gift=pic('gift',CARD.gift,stage,'button');gift.setAttribute('aria-label','선물 상자 열기');
+
+// 4. 오너먼트 — 끌어서 달기
+const balls=CARD.balls.map(function(src,i){
+  const n=CARD.balls.length,b=pic('ball',src,stage,'button');
+  b.setAttribute('aria-label','오너먼트 '+(i+1));
+  const hx=540+(i-(n-1)/2)*Math.min(190,900/n)-75*CARD.ballSize,hy=1215-75*CARD.ballSize;
+  b.home=function(){b.classList.remove('hung');b.style.left=hx+'px';b.style.top=hy+'px';};b.home();
+  let ox,oy;
+  b.onpointerdown=function(e){b.setPointerCapture(e.pointerId);const r=b.getBoundingClientRect();ox=(e.clientX-r.left)/scale;oy=(e.clientY-r.top)/scale;b.classList.add('drag');b.classList.remove('hung');e.preventDefault();b.focus({preventScroll:true});};
+  b.onpointermove=function(e){if(!b.classList.contains('drag'))return;const r=stage.getBoundingClientRect();b.style.left=((e.clientX-r.left)/scale-ox)+'px';b.style.top=((e.clientY-r.top)/scale-oy)+'px';};
+  b.onpointercancel=function(){b.classList.remove('drag');b.home();check();};
+  b.onpointerup=function(e){if(!b.classList.contains('drag'))return;b.classList.remove('drag');
+    const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/scale,y=(e.clientY-r.top)/scale;
+    const tr=tree.getBoundingClientRect(), tx=(e.clientX-tr.left)/tr.width, ty=(e.clientY-tr.top)/tr.height;
+    if(ty>.08&&ty<.94&&Math.abs(tx-.5)<.12+.40*ty)hang(x,y);else b.home();check();};
+  function hang(x,y){b.style.left=(x-55*CARD.ballSize)+'px';b.style.top=(y-55*CARD.ballSize)+'px';b.classList.add('hung');}
+  b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();const p=[[420,480],[340,640],[510,660],[270,840],[570,850]][i%5];b.classList.contains('hung')?b.home():hang(p[0],p[1]);check();}};
+  return b;
+});
+function check(){const n=balls.filter(b=>b.classList.contains('hung')).length,all=n===balls.length;
+  if(all&&!stage.classList.contains('done'))burst(420,560,50);
+  stage.classList.toggle('done',all);gift.disabled=!all;
+  guide.textContent=all?'트리 완성! 선물 상자를 눌러 보세요':n?'오너먼트 '+n+' / '+balls.length:'오너먼트를 끌어서 트리에 달아 보세요';}
+
+// 5. 눈
+const snow=el('div','snow');
+for(let i=0;i<CARD.snowCount;i++){
+  const f=new Image(),z=16+Math.random()*34,t=7+Math.random()*9;f.className='flake';f.alt='';f.src=CARD.snow;
+  f.onerror=function(){f.remove();if(!snow.dataset.miss){snow.dataset.miss=1;const m=el('div','',CARD.snow+' 파일이 없어요',snow);m.className='missing';m.style.cssText='position:absolute;left:28px;top:28px;width:330px;height:70px;min-height:0;font-size:20px';}};
+  f.style.cssText='width:'+z+'px;height:'+z+'px;left:'+Math.random()*1080+'px;opacity:'+(0.5+Math.random()*0.5)+';animation-duration:'+t+'s;animation-delay:'+(-Math.random()*t)+'s;--dx:'+(Math.random()*160-80)+'px';
+  snow.appendChild(f);
+}
+
+// 6. 편지
+const letter=el('div','letter'),sheet=el('div','','',letter);sheet.className='sheet';sheet.style.background=CARD.letterColor;
+[['to',CARD.to],['msg',CARD.message],['from','from. '+CARD.from]].forEach(function(r){el('div','',r[1],sheet).className=r[0];});
+sheet.firstChild.style.color=CARD.pointColor;
+const close=el('button','','닫기',sheet);close.className='btn';close.style.background=CARD.pointColor;
+gift.disabled=true;
+gift.onclick=function(){if(!stage.classList.contains('done'))return;burst(887,860,40);setTimeout(function(){letter.classList.add('on');close.focus({preventScroll:true});},350);};
+close.onclick=function(){letter.classList.remove('on');};
+letter.onclick=function(e){if(e.target===letter)letter.classList.remove('on');};
+function burst(x,y,n){for(let i=0;i<n;i++){const b=document.createElement('i'),a=Math.random()*6.28,d=160+Math.random()*340;b.className='bit';b.style.cssText='left:'+x+'px;top:'+y+'px;background:'+colors[i%5]+';--x:'+Math.cos(a)*d+'px;--y:'+(Math.sin(a)*d-60)+'px';stage.appendChild(b);setTimeout(function(){b.remove();},1400);}}
+
+// 7. 표지 · 처음으로
+const again=el('button','again','처음으로');
+const cover=el('button','cover');cover.setAttribute('aria-label','카드 열기');
+pic('paper',CARD.cover,cover);const h=el('div','','카드를 눌러 열어 보세요',cover);h.className='hint';
+cover.onclick=function(){stage.classList.add('open');};
+again.onclick=function(){stage.classList.remove('open');letter.classList.remove('on');balls.forEach(b=>b.home());check();};
+
+// 8. 1번 ~ 5번 중 잘못 적힌 곳 알려 주기
+if(wrong.length){const w=el('div','wrong','index.html 확인: '+wrong.join(', ')+'\n` ` 기호가 빠지지 않았는지 보세요 (지금은 샘플로 보여요)');}
+})();
+</script>
+<button id="musicToggle" type="button" aria-pressed="false">♫ 음악 켜기</button>
+<script>
+// 징글벨: 퍼블릭 도메인 멜로디, Web Audio API로 직접 연주
+(() => {
+ const button=document.getElementById('musicToggle');
+ const melody=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[62,1],[62,1],[64,1],[62,2],[67,2],[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[67,1],[67,1],[65,1],[62,1],[60,4]];
+ let ctx,master,timer,playing=false,started=false,idx=0,next=0;const beat=.34;
+ function bell(note,t,d){for(const [ratio,amp,decay] of [[1,.16,1],[2,.035,.55],[3,.018,.3]]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=440*Math.pow(2,(note-69)/12)*ratio;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.13,d*decay));o.connect(g);g.connect(master);o.start(t);o.stop(t+Math.max(.13,d*decay)+.02);}}
+ function schedule(){while(next<ctx.currentTime+.2){const [n,b]=melody[idx];bell(n,next,Math.min(b*beat+.16,1.3));next+=b*beat;idx++;if(idx===melody.length){idx=0;next+=beat*2;}}}
+ function update(){button.textContent=playing?'♫ 음악 끄기':'♫ 음악 켜기';button.setAttribute('aria-pressed',String(playing));}
+ async function start(){if(playing)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();if(playing)return;master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination);playing=true;idx=0;next=ctx.currentTime+.06;schedule();timer=setInterval(schedule,60);update();}catch(e){button.textContent='♫ 다시 재생';}}
+ function stop(){clearInterval(timer);if(master)master.disconnect();playing=false;update();}
+ button.addEventListener('click',()=>{started=true;playing?stop():start();});
+ document.getElementById('cover').addEventListener('click',()=>{if(!started){started=true;start();}});
+})();
+</script>
+</body>
+</html>
